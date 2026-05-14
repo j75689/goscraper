@@ -13,7 +13,7 @@ import (
 
 func TestDownloader_Success(t *testing.T) {
 	_ = logger.Init(0) // Silent
-	
+
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api", func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Global") != "1" {
@@ -62,7 +62,7 @@ func TestDownloader_Timeout(t *testing.T) {
 
 	d := New()
 	task := config.TaskConfig{URL: server.URL}
-	
+
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
 

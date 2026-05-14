@@ -18,7 +18,7 @@ func NewXMLResolver() *XMLResolver {
 }
 
 // Resolve parses XML bytes and extracts fields based on XPath selectors.
-func (r *XMLResolver) Resolve(data []byte, fields []config.FieldConfig) (map[string]interface{}, error) {
+func (r *XMLResolver) Resolve(data []byte, task config.TaskConfig) ([]map[string]interface{}, error) {
 	doc, err := xmlquery.Parse(bytes.NewReader(data))
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse XML: %w", err)
@@ -26,7 +26,7 @@ func (r *XMLResolver) Resolve(data []byte, fields []config.FieldConfig) (map[str
 
 	result := make(map[string]interface{})
 
-	for _, field := range fields {
+	for _, field := range task.Fields {
 		node, err := xmlquery.Query(doc, field.Selector)
 		if err != nil || node == nil {
 			result[field.Name] = nil
@@ -43,5 +43,5 @@ func (r *XMLResolver) Resolve(data []byte, fields []config.FieldConfig) (map[str
 		result[field.Name] = strings.TrimSpace(val)
 	}
 
-	return result, nil
+	return []map[string]interface{}{result}, nil
 }

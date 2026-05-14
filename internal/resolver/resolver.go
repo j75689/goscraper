@@ -12,7 +12,7 @@ import (
 
 // Resolver is the unified interface for all parser engines.
 type Resolver interface {
-	Resolve(data []byte, fields []config.FieldConfig) (map[string]interface{}, error)
+	Resolve(data []byte, task config.TaskConfig) ([]map[string]interface{}, error)
 }
 
 // GetResolver is a factory function that returns the appropriate Resolver based on parser_type.

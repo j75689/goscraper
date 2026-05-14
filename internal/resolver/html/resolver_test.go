@@ -8,7 +8,7 @@ import (
 
 func TestHTMLResolver_Resolve(t *testing.T) {
 	resolver := &HTMLResolver{}
-	
+
 	htmlBytes := []byte(`
 		<html>
 			<body>
@@ -26,21 +26,28 @@ func TestHTMLResolver_Resolve(t *testing.T) {
 		{Name: "missing", Selector: "h2"},
 	}
 
-	res, err := resolver.Resolve(htmlBytes, fields)
+	task := config.TaskConfig{Fields: fields}
+
+	res, err := resolver.Resolve(htmlBytes, task)
 	if err != nil {
 		t.Fatalf("Expected no error, got %v", err)
 	}
+	if len(res) == 0 {
+		t.Fatalf("Expected results, got 0")
+	}
 
-	if res["title"] != "Hello Go" {
-		t.Errorf("Expected 'Hello Go', got %v", res["title"])
+	item := res[0]
+
+	if item["title"] != "Hello Go" {
+		t.Errorf("Expected 'Hello Go', got %v", item["title"])
 	}
-	if res["link_text"] != "Click Here" {
-		t.Errorf("Expected 'Click Here', got %v", res["link_text"])
+	if item["link_text"] != "Click Here" {
+		t.Errorf("Expected 'Click Here', got %v", item["link_text"])
 	}
-	if res["link_href"] != "/link" {
-		t.Errorf("Expected '/link', got %v", res["link_href"])
+	if item["link_href"] != "/link" {
+		t.Errorf("Expected '/link', got %v", item["link_href"])
 	}
-	if res["missing"] != nil {
-		t.Errorf("Expected missing to be nil, got %v", res["missing"])
+	if item["missing"] != nil {
+		t.Errorf("Expected missing to be nil, got %v", item["missing"])
 	}
 }

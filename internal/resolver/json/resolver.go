@@ -1,8 +1,8 @@
 package json
 
 import (
-	"github.com/tidwall/gjson"
 	"github.com/j75689/goscraper/internal/config"
+	"github.com/tidwall/gjson"
 )
 
 // JSONResolver uses gjson to extract data using path queries.
@@ -14,12 +14,12 @@ func NewJSONResolver() *JSONResolver {
 }
 
 // Resolve parses JSON bytes and extracts fields based on gjson paths.
-func (r *JSONResolver) Resolve(data []byte, fields []config.FieldConfig) (map[string]interface{}, error) {
+func (r *JSONResolver) Resolve(data []byte, task config.TaskConfig) ([]map[string]interface{}, error) {
 	result := make(map[string]interface{})
 
-	for _, field := range fields {
+	for _, field := range task.Fields {
 		val := gjson.GetBytes(data, field.Selector)
-		
+
 		if !val.Exists() {
 			result[field.Name] = nil
 			continue
@@ -28,5 +28,5 @@ func (r *JSONResolver) Resolve(data []byte, fields []config.FieldConfig) (map[st
 		result[field.Name] = val.Value()
 	}
 
-	return result, nil
+	return []map[string]interface{}{result}, nil
 }

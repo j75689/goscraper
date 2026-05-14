@@ -25,18 +25,25 @@ func TestXMLResolver_Resolve(t *testing.T) {
 		{Name: "missing", Selector: "//book/genre"},
 	}
 
-	res, err := resolver.Resolve(xmlBytes, fields)
+	task := config.TaskConfig{Fields: fields}
+
+	res, err := resolver.Resolve(xmlBytes, task)
 	if err != nil {
 		t.Fatalf("Expected no error, got %v", err)
 	}
+	if len(res) == 0 {
+		t.Fatalf("Expected results, got 0")
+	}
 
-	if res["author"] != "Gambardella, Matthew" {
-		t.Errorf("Expected 'Gambardella, Matthew', got %v", res["author"])
+	item := res[0]
+
+	if item["author"] != "Gambardella, Matthew" {
+		t.Errorf("Expected 'Gambardella, Matthew', got %v", item["author"])
 	}
-	if res["book_id"] != "bk101" {
-		t.Errorf("Expected 'bk101', got %v", res["book_id"])
+	if item["book_id"] != "bk101" {
+		t.Errorf("Expected 'bk101', got %v", item["book_id"])
 	}
-	if res["missing"] != nil {
-		t.Errorf("Expected missing to be nil, got %v", res["missing"])
+	if item["missing"] != nil {
+		t.Errorf("Expected missing to be nil, got %v", item["missing"])
 	}
 }
