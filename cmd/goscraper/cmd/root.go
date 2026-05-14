@@ -20,12 +20,14 @@ var (
 	destFile   string
 	taskID     string
 	verbose    int
+	Version    = "dev"
 )
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
-	Use:   "goscraper",
-	Short: "GopherScraper is a multi-mode cross-format crawler",
+	Use:     "goscraper",
+	Version: Version,
+	Short:   "GopherScraper is a multi-mode cross-format crawler",
 	Long: `GopherScraper allows you to extract structured data from HTML, JSON, XML, and YAML
 using a single declarative configuration file.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
