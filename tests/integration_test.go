@@ -2,10 +2,10 @@ package tests
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"strings"
 	"testing"
 	"time"
 
@@ -166,18 +166,29 @@ func TestE2E_TechNews(t *testing.T) {
 		t.Fatal("Expected results, got 0")
 	}
 
-	// Verify that the links have the base URL prepended
-	for i, res := range results {
-		link, ok := res["link"].(string)
-		if !ok || link == "" {
-			continue
-		}
+	// Verify against snapshot
+	expectedData, err := os.ReadFile("testdata/expected_tech_news.json")
+	if err != nil {
+		t.Fatalf("Failed to read expected snapshot: %v", err)
+	}
 
-		if !strings.HasPrefix(link, "http://") && !strings.HasPrefix(link, "https://") {
-			t.Errorf("Result %d: Expected absolute link, got %s", i, link)
+	var expected []map[string]interface{}
+	if err := json.Unmarshal(expectedData, &expected); err != nil {
+		t.Fatalf("Failed to parse expected JSON: %v", err)
+	}
+
+	// Clean up dynamic metadata from results for comparison
+	for _, res := range results {
+		if meta, ok := res["_meta"].(map[string]interface{}); ok {
+			delete(meta, "elapsed_ms")
+			delete(meta, "timestamp")
 		}
-		if !strings.HasPrefix(link, "https://news.technews.com") {
-			t.Errorf("Result %d: Expected link to start with base_url, got %s", i, link)
-		}
+	}
+
+	actualJSON, _ := json.Marshal(results)
+	expectedJSON, _ := json.Marshal(expected)
+
+	if string(actualJSON) != string(expectedJSON) {
+		t.Errorf("Mismatch in snapshot comparison.\nExpected:\n%s\nGot:\n%s", string(expectedJSON), string(actualJSON))
 	}
 }
