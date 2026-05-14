@@ -39,8 +39,7 @@ func Init(v int) error {
 		level = zerolog.TraceLevel
 	}
 
-	zerolog.SetGlobalLevel(level)
-	l := zerolog.New(output).With().Timestamp().Caller().Logger()
+	l := zerolog.New(output).Level(level).With().Timestamp().Caller().Logger()
 
 	Log = &ZLogger{l: l}
 
