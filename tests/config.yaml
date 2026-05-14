@@ -1,0 +1,12 @@
+global:
+  max_concurrency: 10
+  headers:
+    "User-Agent": "TestAgent"
+
+tasks:
+  - task_id: "test_task"
+    url: "https://example.com"
+    parser_type: "html"
+    fields:
+      - name: "title"
+        selector: "h1"

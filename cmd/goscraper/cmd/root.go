@@ -1,0 +1,74 @@
+package cmd
+
+import (
+	"fmt"
+
+	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/internal/logger"
+	"github.com/spf13/cobra"
+)
+
+var (
+	configPath string
+	output     string
+	taskID     string
+	verbose    bool
+)
+
+// rootCmd represents the base command when called without any subcommands
+var rootCmd = &cobra.Command{
+	Use:   "goscraper",
+	Short: "GopherScraper is a multi-mode cross-format crawler",
+	Long: `GopherScraper allows you to extract structured data from HTML, JSON, XML, and YAML
+using a single declarative configuration file.`,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		// 1. Initialize Logger
+		if err := logger.Init(verbose); err != nil {
+			return fmt.Errorf("failed to initialize logger: %w", err)
+		}
+		defer logger.Sync()
+
+		logger.Log.Infow("Starting GopherScraper", "version", "v1.0")
+
+		if configPath == "" {
+			return fmt.Errorf("config file is required (use --config)")
+		}
+
+		// 2. Load Configuration
+		logger.Log.Debugw("Loading configuration", "path", configPath)
+		cfg, err := config.Load(configPath)
+		if err != nil {
+			logger.Log.Errorw("Failed to load config", "error", err)
+			return err
+		}
+
+		logger.Log.Infow("Configuration loaded successfully", 
+			"total_tasks", len(cfg.Tasks),
+			"global_concurrency", cfg.Global.MaxConcurrency,
+		)
+
+		// 3. Placeholder for future milestones
+		if taskID != "" {
+			logger.Log.Infow("Filtering tasks", "target_task", taskID)
+		}
+		logger.Log.Infow("Output format set", "format", output)
+
+		logger.Log.Info("Milestone 1 Complete. Scraping engine not yet implemented.")
+
+		return nil
+	},
+}
+
+// Execute adds all child commands to the root command and sets flags appropriately.
+func Execute() error {
+	return rootCmd.Execute()
+}
+
+func init() {
+	rootCmd.Flags().StringVarP(&configPath, "config", "c", "", "Path to the YAML configuration file (Required)")
+	rootCmd.Flags().StringVarP(&output, "output", "o", "json", "Output format (json, yaml)")
+	rootCmd.Flags().StringVarP(&taskID, "task", "t", "", "Run only a specific task ID")
+	rootCmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Enable debug logging")
+
+	_ = rootCmd.MarkFlagRequired("config")
+}

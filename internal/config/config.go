@@ -1,0 +1,33 @@
+package config
+
+// Config represents the root configuration structure
+type Config struct {
+	Global GlobalConfig `yaml:"global"`
+	Tasks  []TaskConfig `yaml:"tasks"`
+}
+
+// GlobalConfig holds global settings applied to all tasks
+type GlobalConfig struct {
+	MaxConcurrency int               `yaml:"max_concurrency"`
+	Headers        map[string]string `yaml:"headers"`
+}
+
+// TaskConfig represents a single scraping task
+type TaskConfig struct {
+	TaskID      string            `yaml:"task_id"`
+	URL         string            `yaml:"url"`
+	ParserType  string            `yaml:"parser_type"`
+	Concurrency int               `yaml:"concurrency"`
+	Headers     map[string]string `yaml:"headers"`
+	Fields      []FieldConfig     `yaml:"fields"`
+	Model       string            `yaml:"model,omitempty"`  // Used for parser_type: "llm"
+	Prompt      string            `yaml:"prompt,omitempty"` // Used for parser_type: "llm"
+}
+
+// FieldConfig defines how a specific field should be extracted
+type FieldConfig struct {
+	Name      string `yaml:"name"`
+	Selector  string `yaml:"selector"`
+	Attr      string `yaml:"attr,omitempty"`       // HTML attribute to extract (e.g., "src", "href")
+	CleanHTML bool   `yaml:"clean_html,omitempty"` // Whether to strip HTML tags from the result
+}
