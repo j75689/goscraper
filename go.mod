@@ -1,6 +1,6 @@
 module github.com/j75689/goscraper
 
-go 1.26.3
+go 1.26
 
 require (
 	github.com/PuerkitoBio/goquery v1.12.0
