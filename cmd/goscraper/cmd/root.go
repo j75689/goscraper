@@ -20,12 +20,14 @@ var (
 	destFile   string
 	taskID     string
 	verbose    int
+	Version    = "dev"
 )
 
 // rootCmd represents the base command when called without any subcommands
 var rootCmd = &cobra.Command{
-	Use:   "goscraper",
-	Short: "GopherScraper is a multi-mode cross-format crawler",
+	Use:     "goscraper",
+	Version: Version,
+	Short:   "GopherScraper is a multi-mode cross-format crawler",
 	Long: `GopherScraper allows you to extract structured data from HTML, JSON, XML, and YAML
 using a single declarative configuration file.`,
 	RunE: func(cmd *cobra.Command, args []string) error {
@@ -63,7 +65,7 @@ using a single declarative configuration file.`,
 			cfg.Tasks = filteredTasks
 		}
 
-		logger.Log.Infow("Configuration loaded successfully", 
+		logger.Log.Infow("Configuration loaded successfully",
 			"total_tasks", len(cfg.Tasks),
 			"global_concurrency", cfg.Global.MaxConcurrency,
 		)
@@ -73,7 +75,7 @@ using a single declarative configuration file.`,
 		defer stop()
 
 		// 4. Initialize and Start Scheduler
-		logger.Log.Info("Milestone 2: Initializing Scheduler and Downloader...")
+		logger.Log.Info("Initializing Scheduler and Downloader...")
 		sched := scheduler.New(cfg)
 		sched.Start(ctx)
 
@@ -83,7 +85,7 @@ using a single declarative configuration file.`,
 		// 5. Export Results
 		results := sched.GetResults()
 		logger.Log.Infow("Exporting results", "total_items", len(results), "format", output, "dest", destFile)
-		
+
 		if err := exporter.Export(results, output, destFile); err != nil {
 			logger.Log.Errorw("Failed to export results", "error", err)
 			return err
@@ -91,7 +93,6 @@ using a single declarative configuration file.`,
 
 		logger.Log.Info("Scraping process completed successfully.")
 		return nil
-
 
 	},
 }
