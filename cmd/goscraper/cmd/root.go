@@ -7,10 +7,10 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/j75689/goscraper/internal/config"
-	"github.com/j75689/goscraper/internal/exporter"
-	"github.com/j75689/goscraper/internal/logger"
-	"github.com/j75689/goscraper/internal/scheduler"
+	"github.com/j75689/goscraper/pkg/config"
+	"github.com/j75689/goscraper/pkg/exporter"
+	"github.com/j75689/goscraper/pkg/logger"
+	"github.com/j75689/goscraper/pkg/scheduler"
 	"github.com/spf13/cobra"
 )
 

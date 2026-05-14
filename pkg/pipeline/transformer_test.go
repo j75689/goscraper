@@ -3,7 +3,7 @@ package pipeline
 import (
 	"testing"
 
-	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/pkg/config"
 )
 
 func TestTransformer_Process(t *testing.T) {

@@ -3,7 +3,7 @@ package json
 import (
 	"testing"
 
-	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/pkg/config"
 )
 
 func TestJSONResolver_Resolve(t *testing.T) {

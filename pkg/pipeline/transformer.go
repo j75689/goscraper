@@ -4,7 +4,7 @@ import (
 	"html"
 	"strings"
 
-	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/pkg/config"
 	"github.com/microcosm-cc/bluemonday"
 )
 

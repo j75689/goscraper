@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/antchfx/xmlquery"
-	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/pkg/config"
 )
 
 // XMLResolver uses xmlquery to extract data using XPath.

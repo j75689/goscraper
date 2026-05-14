@@ -3,7 +3,7 @@ package yaml
 import (
 	"testing"
 
-	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/pkg/config"
 )
 
 func TestYAMLResolver_Resolve(t *testing.T) {

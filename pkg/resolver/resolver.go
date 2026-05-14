@@ -3,11 +3,11 @@ package resolver
 import (
 	"fmt"
 
-	"github.com/j75689/goscraper/internal/config"
-	"github.com/j75689/goscraper/internal/resolver/html"
-	"github.com/j75689/goscraper/internal/resolver/json"
-	"github.com/j75689/goscraper/internal/resolver/xml"
-	"github.com/j75689/goscraper/internal/resolver/yaml"
+	"github.com/j75689/goscraper/pkg/config"
+	"github.com/j75689/goscraper/pkg/resolver/html"
+	"github.com/j75689/goscraper/pkg/resolver/json"
+	"github.com/j75689/goscraper/pkg/resolver/xml"
+	"github.com/j75689/goscraper/pkg/resolver/yaml"
 )
 
 // Resolver is the unified interface for all parser engines.
