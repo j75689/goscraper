@@ -10,11 +10,13 @@ func TestTransformer_Process(t *testing.T) {
 	transformer := NewTransformer()
 
 	data := map[string]interface{}{
-		"normal_text": "   hello world   ",
-		"html_text":   "<script>alert('xss')</script><b>bold text</b>",
-		"entity_text": "text&nbsp;with&amp;entities",
-		"nil_val":     nil,
-		"int_val":     123,
+		"normal_text":   "   hello world   ",
+		"html_text":     "<script>alert('xss')</script><b>bold text</b>",
+		"entity_text":   "text&nbsp;with&amp;entities",
+		"nil_val":       nil,
+		"int_val":       123,
+		"relative_link": "/path/to/page",
+		"absolute_link": "https://example.com/path",
 	}
 
 	fields := []config.FieldConfig{
@@ -23,6 +25,8 @@ func TestTransformer_Process(t *testing.T) {
 		{Name: "entity_text"},
 		{Name: "nil_val"},
 		{Name: "int_val"},
+		{Name: "relative_link", BaseURL: "https://base.com"},
+		{Name: "absolute_link", BaseURL: "https://base.com"},
 	}
 
 	result := transformer.Process(data, fields)
@@ -41,5 +45,11 @@ func TestTransformer_Process(t *testing.T) {
 	}
 	if result["int_val"] != 123 {
 		t.Errorf("Expected int to be preserved, got '%v'", result["int_val"])
+	}
+	if result["relative_link"] != "https://base.com/path/to/page" {
+		t.Errorf("Expected base url prepended, got '%v'", result["relative_link"])
+	}
+	if result["absolute_link"] != "https://example.com/path" {
+		t.Errorf("Expected absolute url unchanged, got '%v'", result["absolute_link"])
 	}
 }

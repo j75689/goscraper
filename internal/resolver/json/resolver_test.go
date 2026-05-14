@@ -24,21 +24,28 @@ func TestJSONResolver_Resolve(t *testing.T) {
 		{Name: "missing", Selector: "address"},
 	}
 
-	res, err := resolver.Resolve(jsonBytes, fields)
+	task := config.TaskConfig{Fields: fields}
+
+	res, err := resolver.Resolve(jsonBytes, task)
 	if err != nil {
 		t.Fatalf("Expected no error, got %v", err)
 	}
+	if len(res) == 0 {
+		t.Fatalf("Expected results, got 0")
+	}
 
-	if res["user_name"] != "Gopher" {
-		t.Errorf("Expected 'Gopher', got %v", res["user_name"])
+	item := res[0]
+
+	if item["user_name"] != "Gopher" {
+		t.Errorf("Expected 'Gopher', got %v", item["user_name"])
 	}
-	if res["user_id"] != float64(101) { // gjson parses numbers as float64
-		t.Errorf("Expected 101, got %v", res["user_id"])
+	if item["user_id"] != float64(101) { // gjson parses numbers as float64
+		t.Errorf("Expected 101, got %v", item["user_id"])
 	}
-	if res["first_tag"] != "go" {
-		t.Errorf("Expected 'go', got %v", res["first_tag"])
+	if item["first_tag"] != "go" {
+		t.Errorf("Expected 'go', got %v", item["first_tag"])
 	}
-	if res["missing"] != nil {
-		t.Errorf("Expected missing to be nil, got %v", res["missing"])
+	if item["missing"] != nil {
+		t.Errorf("Expected missing to be nil, got %v", item["missing"])
 	}
 }

@@ -20,9 +20,9 @@ type Scheduler struct {
 	transformer *pipeline.Transformer
 	tasks       chan config.TaskConfig
 	wg          sync.WaitGroup
-	
-	results     []map[string]interface{}
-	resultsMu   sync.Mutex
+
+	results   []map[string]interface{}
+	resultsMu sync.Mutex
 }
 
 // New creates a new Scheduler instance
@@ -129,30 +129,31 @@ func (s *Scheduler) processTask(ctx context.Context, workerID int, task config.T
 		logger.Log.Errorw("Failed to get resolver", "task_id", task.TaskID, "parser_type", task.ParserType, "error", err)
 		return
 	}
-
 	// 2. Extract Data
-	result, err := res.Resolve(data, task.Fields)
+	results, err := res.Resolve(data, task)
 	if err != nil {
 		logger.Log.Errorw("Failed to parse data", "task_id", task.TaskID, "error", err)
 		return
 	}
 
-	// 3. Process Data through Pipeline (Sanitize & Normalize)
-	cleanedResult := s.transformer.Process(result, task.Fields)
+	for _, result := range results {
+		// 3. Process Data through Pipeline (Sanitize & Normalize)
+		cleanedResult := s.transformer.Process(result, task.Fields)
 
-	// Inject metadata (T5.1)
-	cleanedResult["_meta"] = map[string]interface{}{
-		"task_id":    task.TaskID,
-		"timestamp":  timestamp,
-		"elapsed_ms": time.Since(startTime).Milliseconds(),
+		// Inject metadata (T5.1)
+		cleanedResult["_meta"] = map[string]interface{}{
+			"task_id":    task.TaskID,
+			"timestamp":  timestamp,
+			"elapsed_ms": time.Since(startTime).Milliseconds(),
+		}
+
+		// 6. Store Result securely
+		s.resultsMu.Lock()
+		s.results = append(s.results, cleanedResult)
+		s.resultsMu.Unlock()
 	}
 
-	// 6. Store Result securely
-	s.resultsMu.Lock()
-	s.results = append(s.results, cleanedResult)
-	s.resultsMu.Unlock()
-
-	logger.Log.Infow("Data parsed and cleaned successfully", "task_id", task.TaskID, "extracted_fields", len(cleanedResult), "elapsed_ms", time.Since(startTime).Milliseconds())
+	logger.Log.Infow("Data parsed and cleaned successfully", "task_id", task.TaskID, "extracted_items", len(results), "elapsed_ms", time.Since(startTime).Milliseconds())
 }
 
 // inferParserType maps standard Content-Types to our internal parser_types
@@ -172,4 +173,3 @@ func inferParserType(contentType string) string {
 	}
 	return "html" // Safe fallback
 }
-

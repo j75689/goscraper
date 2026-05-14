@@ -18,40 +18,60 @@ func NewHTMLResolver() *HTMLResolver {
 }
 
 // Resolve parses HTML bytes and extracts fields based on CSS selectors.
-func (r *HTMLResolver) Resolve(data []byte, fields []config.FieldConfig) (map[string]interface{}, error) {
+func (r *HTMLResolver) Resolve(data []byte, task config.TaskConfig) ([]map[string]interface{}, error) {
 	doc, err := goquery.NewDocumentFromReader(bytes.NewReader(data))
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse HTML: %w", err)
 	}
 
-	result := make(map[string]interface{})
+	var results []map[string]interface{}
 
-	for _, field := range fields {
-		selection := doc.Find(field.Selector)
-		
-		// If nothing is found, return nil for this field to fulfill "Robustness: no panic"
-		if selection.Length() == 0 {
-			result[field.Name] = nil
-			continue
-		}
+	if task.ListSelector != "" {
+		doc.Find(task.ListSelector).Each(func(i int, s *goquery.Selection) {
+			item := make(map[string]interface{})
+			for _, field := range task.Fields {
+				var selection *goquery.Selection
+				if field.Selector == "self" || field.Selector == "." {
+					selection = s
+				} else {
+					selection = s.Find(field.Selector)
+				}
 
-		var val string
-		if field.Attr != "" {
-			// Extract attribute
-			val, _ = selection.First().Attr(field.Attr)
-		} else {
-			// Extract inner text
-			if field.CleanHTML {
-				val = selection.First().Text() // Text() strips tags inherently, but Transformer will do more later
-			} else {
-				// If clean_html is false, we might want outer/inner HTML, but usually Text() is safer.
-				// We'll extract HTML if clean_html is explicitly false and they just want raw content.
-				val, _ = selection.First().Html()
+				if selection.Length() == 0 {
+					item[field.Name] = nil
+					continue
+				}
+				item[field.Name] = r.extractValue(selection, field)
 			}
+			results = append(results, item)
+		})
+	} else {
+		// Single item mode
+		item := make(map[string]interface{})
+		for _, field := range task.Fields {
+			selection := doc.Find(field.Selector)
+			if selection.Length() == 0 {
+				item[field.Name] = nil
+				continue
+			}
+			item[field.Name] = r.extractValue(selection, field)
 		}
-
-		result[field.Name] = strings.TrimSpace(val)
+		results = append(results, item)
 	}
 
-	return result, nil
+	return results, nil
+}
+
+func (r *HTMLResolver) extractValue(selection *goquery.Selection, field config.FieldConfig) string {
+	var val string
+	if field.Attr != "" {
+		val, _ = selection.First().Attr(field.Attr)
+	} else {
+		if field.CleanHTML {
+			val = selection.First().Text()
+		} else {
+			val, _ = selection.First().Html()
+		}
+	}
+	return strings.TrimSpace(val)
 }

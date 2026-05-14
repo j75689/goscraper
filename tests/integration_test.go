@@ -4,6 +4,8 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -17,7 +19,7 @@ func TestIntegration_EndToEnd(t *testing.T) {
 
 	// 1. Setup Mock Server
 	mux := http.NewServeMux()
-	
+
 	// HTML Endpoint
 	mux.HandleFunc("/test.html", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -49,8 +51,8 @@ func TestIntegration_EndToEnd(t *testing.T) {
 				},
 			},
 			{
-				TaskID:     "auto_detect_json",
-				URL:        server.URL + "/test.json",
+				TaskID: "auto_detect_json",
+				URL:    server.URL + "/test.json",
 				// Intentional missing ParserType to test fallback logic
 				Fields: []config.FieldConfig{
 					{Name: "status", Selector: "data.status"},
@@ -120,5 +122,62 @@ func TestIntegration_EndToEnd(t *testing.T) {
 	// Note: gjson parses numbers as float64
 	if jsonRes["id"] != float64(123) {
 		t.Errorf("Expected id 123, got %T %v", jsonRes["id"], jsonRes["id"])
+	}
+}
+
+func TestE2E_TechNews(t *testing.T) {
+	// Load the actual tech_news.yaml
+	cfg, err := config.Load("./tech_news.yaml")
+	if err != nil {
+		t.Fatalf("Failed to load config: %v", err)
+	}
+
+	// Serve the local HTML file
+	htmlContent, err := os.ReadFile("testdata/tech_news.html")
+	if err != nil {
+		t.Fatalf("Failed to read local html file: %v", err)
+	}
+
+	mux := http.NewServeMux()
+	mux.HandleFunc("/tw/news", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(htmlContent)
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	// Override the URL to point to the local server
+	for i := range cfg.Tasks {
+		if cfg.Tasks[i].TaskID == "technews_news" {
+			cfg.Tasks[i].URL = server.URL + "/tw/news"
+		}
+	}
+
+	// Execute Scheduler
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	sched := scheduler.New(cfg)
+	sched.Start(ctx)
+	sched.Wait()
+
+	results := sched.GetResults()
+	if len(results) == 0 {
+		t.Fatal("Expected results, got 0")
+	}
+
+	// Verify that the links have the base URL prepended
+	for i, res := range results {
+		link, ok := res["link"].(string)
+		if !ok || link == "" {
+			continue
+		}
+
+		if !strings.HasPrefix(link, "http://") && !strings.HasPrefix(link, "https://") {
+			t.Errorf("Result %d: Expected absolute link, got %s", i, link)
+		}
+		if !strings.HasPrefix(link, "https://news.technews.com") {
+			t.Errorf("Result %d: Expected link to start with base_url, got %s", i, link)
+		}
 	}
 }

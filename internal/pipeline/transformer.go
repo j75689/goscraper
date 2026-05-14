@@ -44,7 +44,16 @@ func (t *Transformer) Process(data map[string]interface{}, fields []config.Field
 		}
 
 		fieldConfig := fieldMap[key]
-		result[key] = t.clean(strVal, fieldConfig.CleanHTML)
+		cleaned := t.clean(strVal, fieldConfig.CleanHTML)
+
+		// Prepend BaseURL if defined
+		if fieldConfig.BaseURL != "" && cleaned != "" {
+			// Basic check to avoid double-prepending if it's already an absolute URL
+			if !strings.HasPrefix(cleaned, "http://") && !strings.HasPrefix(cleaned, "https://") {
+				cleaned = strings.TrimSuffix(fieldConfig.BaseURL, "/") + "/" + strings.TrimPrefix(cleaned, "/")
+			}
+		}
+		result[key] = cleaned
 	}
 
 	return result
@@ -61,7 +70,7 @@ func (t *Transformer) clean(value string, cleanHTML bool) string {
 	// Trim leading/trailing whitespace
 	value = strings.TrimSpace(value)
 
-	// Optional: We can add newline compression here if required, 
+	// Optional: We can add newline compression here if required,
 	// but TrimSpace + bluemonday usually handles the worst of it.
 
 	return value

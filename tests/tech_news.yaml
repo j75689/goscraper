@@ -1,0 +1,24 @@
+global:
+  max_concurrency: 2
+  headers:
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8"
+    "Accept-Language": "zh-TW,zh;q=0.9,en-US;q=0.8,en;q=0.7"
+
+tasks:
+  - task_id: "technews_news"
+    url: "https://news.technews.com/tw/news"
+    parser_type: "html"
+    list_selector: "a[href*='/news/']"
+    fields:
+      - name: "title"
+        selector: ".md\\:text-\\[18px\\]"
+        clean_html: true
+      - name: "link"
+        selector: "self"
+        attr: "href"
+        base_url: "https://news.technews.com"
+      - name: "description"
+        selector: ".tipColor.truncate2"
+        clean_html: true
+

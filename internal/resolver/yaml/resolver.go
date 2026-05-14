@@ -4,9 +4,9 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"gopkg.in/yaml.v3"
-	"github.com/tidwall/gjson"
 	"github.com/j75689/goscraper/internal/config"
+	"github.com/tidwall/gjson"
+	"gopkg.in/yaml.v3"
 )
 
 // YAMLResolver parses YAML and then uses gjson path queries to extract data.
@@ -18,7 +18,7 @@ func NewYAMLResolver() *YAMLResolver {
 }
 
 // Resolve parses YAML bytes, converts to JSON internally, and extracts fields using gjson.
-func (r *YAMLResolver) Resolve(data []byte, fields []config.FieldConfig) (map[string]interface{}, error) {
+func (r *YAMLResolver) Resolve(data []byte, task config.TaskConfig) ([]map[string]interface{}, error) {
 	// Unmarshal YAML to a generic interface
 	var yamlData interface{}
 	if err := yaml.Unmarshal(data, &yamlData); err != nil {
@@ -33,9 +33,9 @@ func (r *YAMLResolver) Resolve(data []byte, fields []config.FieldConfig) (map[st
 
 	result := make(map[string]interface{})
 
-	for _, field := range fields {
+	for _, field := range task.Fields {
 		val := gjson.GetBytes(jsonData, field.Selector)
-		
+
 		if !val.Exists() {
 			result[field.Name] = nil
 			continue
@@ -44,5 +44,5 @@ func (r *YAMLResolver) Resolve(data []byte, fields []config.FieldConfig) (map[st
 		result[field.Name] = val.Value()
 	}
 
-	return result, nil
+	return []map[string]interface{}{result}, nil
 }
