@@ -19,7 +19,7 @@ GopherScraper is an industrial-grade, high-performance data extraction framework
 Traditional crawlers are often coupled with specific data formats or require extensive coding for each new source. Maintaining multiple scrapers for different data types (HTML for blogs, JSON for APIs) leads to code duplication and high maintenance costs.
 
 ### 2.2 Our Solution
-A "Configuration-as-Code" crawler that abstracts the underlying parsing logic, identity management, and concurrency control into a robust framework.
+A "Configuration-as-Code" crawler that abstracts the underlying parsing logic, identity management, and concurrency control into a robust framework. **Phase 1 prioritizes a CLI-first approach** for maximum developer productivity and easy integration into CI/CD pipelines or scripts.
 
 ### 2.3 Target Audience
 - Data Scientists needing structured data from varied sources.
@@ -120,7 +120,28 @@ tasks:
         attr: "src"
 ```
 
-## 6. Non-Functional Requirements
+## 6. CLI Usage (Phase 1 Priority)
+
+The primary interface for Phase 1 is a command-line tool.
+
+```bash
+# Basic usage
+goscraper --config ./config.yaml
+
+# Specify output format (json, yaml)
+goscraper --config ./config.yaml -o json
+
+# Run a specific task ID
+goscraper --config ./config.yaml --task news_api_example
+```
+
+### 6.1 Supported Flags
+- `--config`, `-c`: Path to the YAML configuration file (Required).
+- `--output`, `-o`: Output format. Supported: `json` (default), `yaml`.
+- `--task`, `-t`: Run only a specific task ID from the config.
+- `--verbose`, `-v`: Enable debug logging.
+
+## 7. Non-Functional Requirements
 
 *   **Robustness:** No panics on invalid selectors; return `null` or empty values gracefully.
 *   **Observability:** Every output must include `timestamp` and `elapsed_ms`.
