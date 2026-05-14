@@ -1,0 +1,68 @@
+package pipeline
+
+import (
+	"html"
+	"strings"
+
+	"github.com/j75689/goscraper/internal/config"
+	"github.com/microcosm-cc/bluemonday"
+)
+
+// Transformer handles data sanitization and normalization
+type Transformer struct {
+	policy *bluemonday.Policy
+}
+
+// NewTransformer creates a new Transformer instance
+func NewTransformer() *Transformer {
+	return &Transformer{
+		policy: bluemonday.StrictPolicy(), // StrictPolicy removes all HTML elements
+	}
+}
+
+// Process takes the raw extracted map and applies the field rules (sanitization/normalization)
+func (t *Transformer) Process(data map[string]interface{}, fields []config.FieldConfig) map[string]interface{} {
+	result := make(map[string]interface{})
+
+	// Create a fast lookup for field configurations
+	fieldMap := make(map[string]config.FieldConfig)
+	for _, f := range fields {
+		fieldMap[f.Name] = f
+	}
+
+	for key, val := range data {
+		if val == nil {
+			result[key] = nil
+			continue
+		}
+
+		// Only process strings
+		strVal, ok := val.(string)
+		if !ok {
+			result[key] = val
+			continue
+		}
+
+		fieldConfig := fieldMap[key]
+		result[key] = t.clean(strVal, fieldConfig.CleanHTML)
+	}
+
+	return result
+}
+
+func (t *Transformer) clean(value string, cleanHTML bool) string {
+	if cleanHTML {
+		value = t.policy.Sanitize(value)
+	}
+
+	// Unescape HTML entities (e.g., &nbsp; -> space)
+	value = html.UnescapeString(value)
+
+	// Trim leading/trailing whitespace
+	value = strings.TrimSpace(value)
+
+	// Optional: We can add newline compression here if required, 
+	// but TrimSpace + bluemonday usually handles the worst of it.
+
+	return value
+}

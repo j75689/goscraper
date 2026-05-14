@@ -8,23 +8,30 @@ import (
 	"github.com/j75689/goscraper/internal/config"
 	"github.com/j75689/goscraper/internal/downloader"
 	"github.com/j75689/goscraper/internal/logger"
+	"github.com/j75689/goscraper/internal/pipeline"
 	"github.com/j75689/goscraper/internal/resolver"
 )
 
 // Scheduler manages the worker pool and task distribution
 type Scheduler struct {
-	config     *config.Config
-	downloader *downloader.Downloader
-	tasks      chan config.TaskConfig
-	wg         sync.WaitGroup
+	config      *config.Config
+	downloader  *downloader.Downloader
+	transformer *pipeline.Transformer
+	tasks       chan config.TaskConfig
+	wg          sync.WaitGroup
+	
+	results     []map[string]interface{}
+	resultsMu   sync.Mutex
 }
 
 // New creates a new Scheduler instance
 func New(cfg *config.Config) *Scheduler {
 	return &Scheduler{
-		config:     cfg,
-		downloader: downloader.New(),
-		tasks:      make(chan config.TaskConfig, len(cfg.Tasks)), // Buffered channel to hold all initial tasks
+		config:      cfg,
+		downloader:  downloader.New(),
+		transformer: pipeline.NewTransformer(),
+		tasks:       make(chan config.TaskConfig, len(cfg.Tasks)), // Buffered channel to hold all initial tasks
+		results:     make([]map[string]interface{}, 0, len(cfg.Tasks)),
 	}
 }
 
@@ -55,6 +62,11 @@ func (s *Scheduler) Start(ctx context.Context) {
 func (s *Scheduler) Wait() {
 	s.wg.Wait()
 	logger.Log.Info("All tasks completed.")
+}
+
+// GetResults returns the collected results after processing
+func (s *Scheduler) GetResults() []map[string]interface{} {
+	return s.results
 }
 
 // worker represents a single goroutine processing tasks
@@ -107,7 +119,19 @@ func (s *Scheduler) processTask(ctx context.Context, workerID int, task config.T
 		return
 	}
 
-	// For now, log the structured output directly
-	logger.Log.Infow("Data parsed successfully", "task_id", task.TaskID, "extracted_fields", len(result), "data", result)
+	// 3. Process Data through Pipeline (Sanitize & Normalize)
+	cleanedResult := s.transformer.Process(result, task.Fields)
+
+	// Inject metadata
+	cleanedResult["_meta"] = map[string]interface{}{
+		"task_id": task.TaskID,
+	}
+
+	// 4. Store Result securely
+	s.resultsMu.Lock()
+	s.results = append(s.results, cleanedResult)
+	s.resultsMu.Unlock()
+
+	logger.Log.Infow("Data parsed and cleaned successfully", "task_id", task.TaskID, "extracted_fields", len(cleanedResult))
 }
 

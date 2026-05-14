@@ -20,6 +20,7 @@ tasks:
     fields:
       - name: "title"
         selector: "h1"
+        clean_html: true
       - name: "link"
         selector: "a"
         attr: "href"

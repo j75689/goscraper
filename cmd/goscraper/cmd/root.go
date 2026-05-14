@@ -8,6 +8,7 @@ import (
 	"syscall"
 
 	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/internal/exporter"
 	"github.com/j75689/goscraper/internal/logger"
 	"github.com/j75689/goscraper/internal/scheduler"
 	"github.com/spf13/cobra"
@@ -16,8 +17,9 @@ import (
 var (
 	configPath string
 	output     string
+	destFile   string
 	taskID     string
-	verbose    bool
+	verbose    int
 )
 
 // rootCmd represents the base command when called without any subcommands
@@ -64,8 +66,18 @@ using a single declarative configuration file.`,
 		// Block until all tasks are done or context is cancelled
 		sched.Wait()
 
-		logger.Log.Info("Scraping process completed.")
+		// 5. Export Results
+		results := sched.GetResults()
+		logger.Log.Infow("Exporting results", "total_items", len(results), "format", output, "dest", destFile)
+		
+		if err := exporter.Export(results, output, destFile); err != nil {
+			logger.Log.Errorw("Failed to export results", "error", err)
+			return err
+		}
+
+		logger.Log.Info("Scraping process completed successfully.")
 		return nil
+
 
 	},
 }
@@ -78,8 +90,9 @@ func Execute() error {
 func init() {
 	rootCmd.Flags().StringVarP(&configPath, "config", "c", "", "Path to the YAML configuration file (Required)")
 	rootCmd.Flags().StringVarP(&output, "output", "o", "json", "Output format (json, yaml)")
+	rootCmd.Flags().StringVarP(&destFile, "file", "f", "", "Output file path (default: stdout)")
 	rootCmd.Flags().StringVarP(&taskID, "task", "t", "", "Run only a specific task ID")
-	rootCmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Enable debug logging")
+	rootCmd.Flags().CountVarP(&verbose, "verbose", "v", "Enable verbose logging (e.g., -v for info, -vv for debug)")
 
 	_ = rootCmd.MarkFlagRequired("config")
 }

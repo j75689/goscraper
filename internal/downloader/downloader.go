@@ -47,7 +47,11 @@ func (d *Downloader) Download(ctx context.Context, task config.TaskConfig, globa
 		req.Header.Set("User-Agent", "GopherScraper/1.0")
 	}
 
-	logger.Log.Debugw("Executing HTTP request", "task_id", task.TaskID, "url", task.URL)
+	if logger.Verbosity >= 3 {
+		logger.Log.Tracew("Executing HTTP request", "method", req.Method, "task_id", task.TaskID, "url", task.URL, "headers", req.Header)
+	} else if logger.Verbosity >= 2 {
+		logger.Log.Debugw("Executing HTTP request", "task_id", task.TaskID, "url", task.URL, "headers_count", len(req.Header))
+	}
 
 	resp, err := d.client.Do(req)
 	if err != nil {
@@ -62,6 +66,10 @@ func (d *Downloader) Download(ctx context.Context, task config.TaskConfig, globa
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read response body: %w", err)
+	}
+
+	if logger.Verbosity >= 3 {
+		logger.Log.Tracew("HTTP response received", "task_id", task.TaskID, "status", resp.StatusCode, "body_length", len(body), "raw_body", string(body))
 	}
 
 	return body, nil
