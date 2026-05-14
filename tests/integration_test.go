@@ -192,3 +192,99 @@ func TestE2E_TechNews(t *testing.T) {
 		t.Errorf("Mismatch in snapshot comparison.\nExpected:\n%s\nGot:\n%s", string(expectedJSON), string(actualJSON))
 	}
 }
+
+// runSnapshotTest is a shared helper that serves a local data file via httptest, runs the
+// scheduler, strips dynamic _meta fields, and compares the output against a golden snapshot.
+func runSnapshotTest(t *testing.T, configFile, dataFile, route, taskID, snapshotFile string) {
+	t.Helper()
+
+	cfg, err := config.Load(configFile)
+	if err != nil {
+		t.Fatalf("Failed to load config %s: %v", configFile, err)
+	}
+
+	data, err := os.ReadFile(dataFile)
+	if err != nil {
+		t.Fatalf("Failed to read data file %s: %v", dataFile, err)
+	}
+
+	mux := http.NewServeMux()
+	mux.HandleFunc(route, func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write(data)
+	})
+	server := httptest.NewServer(mux)
+	defer server.Close()
+
+	for i := range cfg.Tasks {
+		if cfg.Tasks[i].TaskID == taskID {
+			cfg.Tasks[i].URL = server.URL + route
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+
+	sched := scheduler.New(cfg)
+	sched.Start(ctx)
+	sched.Wait()
+
+	results := sched.GetResults()
+	if len(results) == 0 {
+		t.Fatal("Expected results, got 0")
+	}
+
+	// Strip dynamic metadata fields before comparison
+	for _, res := range results {
+		if meta, ok := res["_meta"].(map[string]interface{}); ok {
+			delete(meta, "elapsed_ms")
+			delete(meta, "timestamp")
+		}
+	}
+
+	expectedData, err := os.ReadFile(snapshotFile)
+	if err != nil {
+		t.Fatalf("Failed to read snapshot %s: %v", snapshotFile, err)
+	}
+
+	var expected []map[string]interface{}
+	if err := json.Unmarshal(expectedData, &expected); err != nil {
+		t.Fatalf("Failed to parse snapshot JSON: %v", err)
+	}
+
+	actualJSON, _ := json.Marshal(results)
+	expectedJSON, _ := json.Marshal(expected)
+
+	if string(actualJSON) != string(expectedJSON) {
+		t.Errorf("Snapshot mismatch.\nExpected:\n%s\nGot:\n%s", string(expectedJSON), string(actualJSON))
+	}
+}
+
+func TestE2E_TechAPI_JSON(t *testing.T) {
+	runSnapshotTest(t,
+		"tech_api_json.yaml",
+		"testdata/tech_new.json",
+		"/api/news",
+		"tech_api_json",
+		"testdata/expected_tech_api_json.json",
+	)
+}
+
+func TestE2E_TechAPI_YAML(t *testing.T) {
+	runSnapshotTest(t,
+		"tech_api_yaml.yaml",
+		"testdata/tech_new.yaml",
+		"/api/news.yaml",
+		"tech_api_yaml",
+		"testdata/expected_tech_api_yaml.json",
+	)
+}
+
+func TestE2E_TechAPI_XML(t *testing.T) {
+	runSnapshotTest(t,
+		"tech_api_xml.yaml",
+		"testdata/tech_new.xml",
+		"/api/news.xml",
+		"tech_api_xml",
+		"testdata/expected_tech_api_xml.json",
+	)
+}

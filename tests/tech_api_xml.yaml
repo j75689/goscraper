@@ -1,0 +1,18 @@
+global:
+  max_concurrency: 2
+
+tasks:
+  - task_id: "tech_api_xml"
+    url: "https://news.techpulse.com/api/news.xml"
+    parser_type: "xml"
+    list_selector: "//item"
+    fields:
+      - name: "title"
+        selector: "title"
+      - name: "link"
+        selector: "@oid"
+        base_url: "https://news.techpulse.com/news/"
+      - name: "description"
+        selector: "description"
+      - name: "time"
+        selector: "@createTime"
