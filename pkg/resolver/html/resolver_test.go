@@ -3,7 +3,7 @@ package html
 import (
 	"testing"
 
-	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/pkg/config"
 )
 
 func TestHTMLResolver_Resolve(t *testing.T) {

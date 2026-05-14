@@ -3,7 +3,7 @@ package json
 import (
 	"fmt"
 
-	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/pkg/config"
 	"github.com/tidwall/gjson"
 )
 

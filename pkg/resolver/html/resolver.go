@@ -6,7 +6,7 @@ import (
 	"strings"
 
 	"github.com/PuerkitoBio/goquery"
-	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/pkg/config"
 )
 
 // HTMLResolver uses goquery to extract data using CSS selectors.

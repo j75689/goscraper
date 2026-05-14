@@ -6,11 +6,11 @@ import (
 	"sync"
 	"time"
 
-	"github.com/j75689/goscraper/internal/config"
-	"github.com/j75689/goscraper/internal/downloader"
-	"github.com/j75689/goscraper/internal/logger"
-	"github.com/j75689/goscraper/internal/pipeline"
-	"github.com/j75689/goscraper/internal/resolver"
+	"github.com/j75689/goscraper/pkg/config"
+	"github.com/j75689/goscraper/pkg/downloader"
+	"github.com/j75689/goscraper/pkg/logger"
+	"github.com/j75689/goscraper/pkg/pipeline"
+	"github.com/j75689/goscraper/pkg/resolver"
 )
 
 // Scheduler manages the worker pool and task distribution

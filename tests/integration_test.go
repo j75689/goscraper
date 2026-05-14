@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/j75689/goscraper/internal/config"
-	"github.com/j75689/goscraper/internal/logger"
-	"github.com/j75689/goscraper/internal/scheduler"
+	"github.com/j75689/goscraper/pkg/config"
+	"github.com/j75689/goscraper/pkg/logger"
+	"github.com/j75689/goscraper/pkg/scheduler"
 )
 
 func TestIntegration_EndToEnd(t *testing.T) {

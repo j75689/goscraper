@@ -3,7 +3,7 @@ package xml
 import (
 	"testing"
 
-	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/pkg/config"
 )
 
 func TestXMLResolver_Resolve(t *testing.T) {
