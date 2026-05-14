@@ -18,6 +18,7 @@ type TaskConfig struct {
 	URL         string            `yaml:"url"`
 	ParserType  string            `yaml:"parser_type"`
 	Concurrency int               `yaml:"concurrency"`
+	Delay       int               `yaml:"delay,omitempty"` // Delay in milliseconds before executing the task
 	Headers     map[string]string `yaml:"headers"`
 	Fields      []FieldConfig     `yaml:"fields"`
 	Model       string            `yaml:"model,omitempty"`  // Used for parser_type: "llm"

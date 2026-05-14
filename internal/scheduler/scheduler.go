@@ -1,0 +1,97 @@
+package scheduler
+
+import (
+	"context"
+	"sync"
+	"time"
+
+	"github.com/j75689/goscraper/internal/config"
+	"github.com/j75689/goscraper/internal/downloader"
+	"github.com/j75689/goscraper/internal/logger"
+)
+
+// Scheduler manages the worker pool and task distribution
+type Scheduler struct {
+	config     *config.Config
+	downloader *downloader.Downloader
+	tasks      chan config.TaskConfig
+	wg         sync.WaitGroup
+}
+
+// New creates a new Scheduler instance
+func New(cfg *config.Config) *Scheduler {
+	return &Scheduler{
+		config:     cfg,
+		downloader: downloader.New(),
+		tasks:      make(chan config.TaskConfig, len(cfg.Tasks)), // Buffered channel to hold all initial tasks
+	}
+}
+
+// Start spins up the worker pool and begins processing tasks
+func (s *Scheduler) Start(ctx context.Context) {
+	// Determine concurrency level
+	concurrency := s.config.Global.MaxConcurrency
+	if concurrency <= 0 {
+		concurrency = 1 // Default fallback
+	}
+
+	logger.Log.Infow("Starting scheduler", "workers", concurrency)
+
+	// 1. Spin up workers
+	for i := 1; i <= concurrency; i++ {
+		s.wg.Add(1)
+		go s.worker(ctx, i)
+	}
+
+	// 2. Queue all tasks
+	for _, task := range s.config.Tasks {
+		s.tasks <- task
+	}
+	close(s.tasks) // No more tasks will be added to this batch
+}
+
+// Wait blocks until all workers finish
+func (s *Scheduler) Wait() {
+	s.wg.Wait()
+	logger.Log.Info("All tasks completed.")
+}
+
+// worker represents a single goroutine processing tasks
+func (s *Scheduler) worker(ctx context.Context, workerID int) {
+	defer s.wg.Done()
+
+	logger.Log.Debugw("Worker started", "worker_id", workerID)
+
+	for task := range s.tasks {
+		// Check for context cancellation before processing
+		select {
+		case <-ctx.Done():
+			logger.Log.Infow("Worker shutting down gracefully", "worker_id", workerID, "task_id", task.TaskID)
+			return
+		default:
+		}
+
+		s.processTask(ctx, workerID, task)
+	}
+	logger.Log.Debugw("Worker finished", "worker_id", workerID)
+}
+
+func (s *Scheduler) processTask(ctx context.Context, workerID int, task config.TaskConfig) {
+	logger.Log.Infow("Processing task", "worker_id", workerID, "task_id", task.TaskID, "url", task.URL)
+
+	// Rate Limiting / Delay
+	if task.Delay > 0 {
+		logger.Log.Debugw("Sleeping before task", "task_id", task.TaskID, "delay_ms", task.Delay)
+		time.Sleep(time.Duration(task.Delay) * time.Millisecond)
+	}
+
+	// Execute Download
+	data, err := s.downloader.Download(ctx, task, s.config.Global.Headers)
+	if err != nil {
+		logger.Log.Errorw("Task failed during download", "task_id", task.TaskID, "error", err)
+		return
+	}
+
+	// Placeholder for M3: Logging the downloaded size instead of parsing
+	logger.Log.Infow("Download complete", "task_id", task.TaskID, "bytes_downloaded", len(data))
+}

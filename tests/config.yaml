@@ -1,12 +1,23 @@
 global:
-  max_concurrency: 10
+  max_concurrency: 2
   headers:
-    "User-Agent": "TestAgent"
+    "User-Agent": "GopherScraper-TestAgent/1.0"
 
 tasks:
-  - task_id: "test_task"
+  - task_id: "httpbin_get"
+    url: "https://httpbin.org/get"
+    parser_type: "json"
+    delay: 500
+    fields:
+      - name: "origin"
+        selector: "origin"
+
+  - task_id: "example_html"
     url: "https://example.com"
     parser_type: "html"
+    delay: 1000
+    headers:
+      "X-Custom-Header": "TestValue"
     fields:
       - name: "title"
         selector: "h1"

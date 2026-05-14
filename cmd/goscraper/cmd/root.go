@@ -1,10 +1,15 @@
 package cmd
 
 import (
+	"context"
 	"fmt"
+	"os"
+	"os/signal"
+	"syscall"
 
 	"github.com/j75689/goscraper/internal/config"
 	"github.com/j75689/goscraper/internal/logger"
+	"github.com/j75689/goscraper/internal/scheduler"
 	"github.com/spf13/cobra"
 )
 
@@ -47,15 +52,21 @@ using a single declarative configuration file.`,
 			"global_concurrency", cfg.Global.MaxConcurrency,
 		)
 
-		// 3. Placeholder for future milestones
-		if taskID != "" {
-			logger.Log.Infow("Filtering tasks", "target_task", taskID)
-		}
-		logger.Log.Infow("Output format set", "format", output)
+		// 3. Graceful Shutdown Context
+		ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+		defer stop()
 
-		logger.Log.Info("Milestone 1 Complete. Scraping engine not yet implemented.")
+		// 4. Initialize and Start Scheduler
+		logger.Log.Info("Milestone 2: Initializing Scheduler and Downloader...")
+		sched := scheduler.New(cfg)
+		sched.Start(ctx)
 
+		// Block until all tasks are done or context is cancelled
+		sched.Wait()
+
+		logger.Log.Info("Scraping process completed.")
 		return nil
+
 	},
 }
 
