@@ -21,7 +21,7 @@
 
 ## Installation 🚀
 
-Make sure you have Go 1.21+ installed on your system.
+Make sure you have Go 1.26+ installed on your system.
 
 ```bash
 git clone https://github.com/j75689/goscraper.git
