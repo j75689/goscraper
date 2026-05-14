@@ -21,13 +21,13 @@ func TestIntegration_EndToEnd(t *testing.T) {
 	// HTML Endpoint
 	mux.HandleFunc("/test.html", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		w.Write([]byte(`<html><body><h1>Hello World</h1><a href="/link">Click</a></body></html>`))
+		_, _ = w.Write([]byte(`<html><body><h1>Hello World</h1><a href="/link">Click</a></body></html>`))
 	})
 
 	// JSON Endpoint
 	mux.HandleFunc("/test.json", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"data": {"status": "active", "id": 123}}`))
+		_, _ = w.Write([]byte(`{"data": {"status": "active", "id": 123}}`))
 	})
 
 	server := httptest.NewServer(mux)

@@ -23,7 +23,7 @@ func TestDownloader_Success(t *testing.T) {
 			t.Errorf("Missing task header")
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"success": true}`))
+		_, _ = w.Write([]byte(`{"success": true}`))
 	})
 
 	server := httptest.NewServer(mux)
