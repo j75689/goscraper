@@ -8,6 +8,7 @@ import (
 	"github.com/j75689/goscraper/internal/config"
 	"github.com/j75689/goscraper/internal/downloader"
 	"github.com/j75689/goscraper/internal/logger"
+	"github.com/j75689/goscraper/internal/resolver"
 )
 
 // Scheduler manages the worker pool and task distribution
@@ -92,6 +93,21 @@ func (s *Scheduler) processTask(ctx context.Context, workerID int, task config.T
 		return
 	}
 
-	// Placeholder for M3: Logging the downloaded size instead of parsing
-	logger.Log.Infow("Download complete", "task_id", task.TaskID, "bytes_downloaded", len(data))
+	// 1. Get Resolver based on parser_type
+	res, err := resolver.GetResolver(task.ParserType)
+	if err != nil {
+		logger.Log.Errorw("Failed to get resolver", "task_id", task.TaskID, "parser_type", task.ParserType, "error", err)
+		return
+	}
+
+	// 2. Extract Data
+	result, err := res.Resolve(data, task.Fields)
+	if err != nil {
+		logger.Log.Errorw("Failed to parse data", "task_id", task.TaskID, "error", err)
+		return
+	}
+
+	// For now, log the structured output directly
+	logger.Log.Infow("Data parsed successfully", "task_id", task.TaskID, "extracted_fields", len(result), "data", result)
 }
+
