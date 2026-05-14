@@ -31,18 +31,40 @@ func (r *YAMLResolver) Resolve(data []byte, task config.TaskConfig) ([]map[strin
 		return nil, fmt.Errorf("failed to convert YAML to JSON for parsing: %w", err)
 	}
 
-	result := make(map[string]interface{})
+	var results []map[string]interface{}
 
-	for _, field := range task.Fields {
-		val := gjson.GetBytes(jsonData, field.Selector)
-
-		if !val.Exists() {
-			result[field.Name] = nil
-			continue
+	if task.ListSelector != "" {
+		list := gjson.GetBytes(jsonData, task.ListSelector)
+		if !list.IsArray() {
+			return nil, fmt.Errorf("list_selector %q does not point to an array", task.ListSelector)
 		}
 
-		result[field.Name] = val.Value()
+		list.ForEach(func(key, value gjson.Result) bool {
+			item := make(map[string]interface{})
+			for _, field := range task.Fields {
+				val := value.Get(field.Selector)
+				if !val.Exists() {
+					item[field.Name] = nil
+					continue
+				}
+				item[field.Name] = val.Value()
+			}
+			results = append(results, item)
+			return true
+		})
+	} else {
+		// Single item mode
+		result := make(map[string]interface{})
+		for _, field := range task.Fields {
+			val := gjson.GetBytes(jsonData, field.Selector)
+			if !val.Exists() {
+				result[field.Name] = nil
+				continue
+			}
+			result[field.Name] = val.Value()
+		}
+		results = append(results, result)
 	}
 
-	return []map[string]interface{}{result}, nil
+	return results, nil
 }

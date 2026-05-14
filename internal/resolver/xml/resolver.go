@@ -24,24 +24,51 @@ func (r *XMLResolver) Resolve(data []byte, task config.TaskConfig) ([]map[string
 		return nil, fmt.Errorf("failed to parse XML: %w", err)
 	}
 
-	result := make(map[string]interface{})
+	var results []map[string]interface{}
 
-	for _, field := range task.Fields {
-		node, err := xmlquery.Query(doc, field.Selector)
-		if err != nil || node == nil {
-			result[field.Name] = nil
-			continue
+	if task.ListSelector != "" {
+		nodes, err := xmlquery.QueryAll(doc, task.ListSelector)
+		if err != nil {
+			return nil, fmt.Errorf("list_selector %q is invalid: %w", task.ListSelector, err)
 		}
 
-		var val string
-		if field.Attr != "" {
-			val = node.SelectAttr(field.Attr)
-		} else {
-			val = node.InnerText()
+		for _, node := range nodes {
+			item := make(map[string]interface{})
+			for _, field := range task.Fields {
+				child, err := xmlquery.Query(node, field.Selector)
+				if err != nil || child == nil {
+					item[field.Name] = nil
+					continue
+				}
+				var val string
+				if field.Attr != "" {
+					val = child.SelectAttr(field.Attr)
+				} else {
+					val = child.InnerText()
+				}
+				item[field.Name] = strings.TrimSpace(val)
+			}
+			results = append(results, item)
 		}
-
-		result[field.Name] = strings.TrimSpace(val)
+	} else {
+		// Single item mode
+		result := make(map[string]interface{})
+		for _, field := range task.Fields {
+			node, err := xmlquery.Query(doc, field.Selector)
+			if err != nil || node == nil {
+				result[field.Name] = nil
+				continue
+			}
+			var val string
+			if field.Attr != "" {
+				val = node.SelectAttr(field.Attr)
+			} else {
+				val = node.InnerText()
+			}
+			result[field.Name] = strings.TrimSpace(val)
+		}
+		results = append(results, result)
 	}
 
-	return []map[string]interface{}{result}, nil
+	return results, nil
 }

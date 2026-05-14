@@ -36,14 +36,15 @@ func (t *Transformer) Process(data map[string]interface{}, fields []config.Field
 			continue
 		}
 
-		// Only process strings
+		fieldConfig := fieldMap[key]
+
+		// Only process strings; preserve other types (int, float64, bool, etc.) as-is
 		strVal, ok := val.(string)
 		if !ok {
 			result[key] = val
 			continue
 		}
 
-		fieldConfig := fieldMap[key]
 		cleaned := t.clean(strVal, fieldConfig.CleanHTML)
 
 		// Prepend BaseURL if defined

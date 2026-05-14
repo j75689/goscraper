@@ -50,6 +50,50 @@ features:
 		t.Errorf("Expected missing to be nil, got %v", item["missing"])
 	}
 }
+
+func TestYAMLResolver_ResolveList(t *testing.T) {
+	resolver := &YAMLResolver{}
+
+	yamlBytes := []byte(`
+products:
+  - id: 1
+    name: Apple
+  - id: 2
+    name: Banana
+  - id: 3
+    name: Cherry
+`)
+
+	task := config.TaskConfig{
+		ListSelector: "products",
+		Fields: []config.FieldConfig{
+			{Name: "id", Selector: "id"},
+			{Name: "name", Selector: "name"},
+			{Name: "missing", Selector: "qty"},
+		},
+	}
+
+	res, err := resolver.Resolve(yamlBytes, task)
+	if err != nil {
+		t.Fatalf("Expected no error, got %v", err)
+	}
+	if len(res) != 3 {
+		t.Fatalf("Expected 3 items, got %d", len(res))
+	}
+	if res[0]["name"] != "Apple" {
+		t.Errorf("Expected 'Apple', got %v", res[0]["name"])
+	}
+	if res[1]["name"] != "Banana" {
+		t.Errorf("Expected 'Banana', got %v", res[1]["name"])
+	}
+	if res[2]["id"] != float64(3) {
+		t.Errorf("Expected 3, got %v", res[2]["id"])
+	}
+	if res[0]["missing"] != nil {
+		t.Errorf("Expected missing to be nil, got %v", res[0]["missing"])
+	}
+}
+
 func TestYAMLResolver_InvalidYAML(t *testing.T) {
 	resolver := &YAMLResolver{}
 	yamlBytes := []byte(`[invalid: yaml:`)
