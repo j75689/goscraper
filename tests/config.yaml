@@ -33,6 +33,14 @@ tasks:
       - name: "slide_title"
         selector: "//slide[1]/title"
 
+  - task_id: "auto_detect_json"
+    url: "https://httpbin.org/get"
+    delay: 500
+    fields:
+      - name: "origin_ip"
+        selector: "origin"
+
+
   - task_id: "github_api_yaml"
     # Testing YAML parser (JSON is valid YAML)
     url: "https://api.github.com/repos/golang/go"

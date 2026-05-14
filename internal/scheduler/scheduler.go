@@ -2,6 +2,7 @@ package scheduler
 
 import (
 	"context"
+	"strings"
 	"sync"
 	"time"
 
@@ -90,6 +91,16 @@ func (s *Scheduler) worker(ctx context.Context, workerID int) {
 }
 
 func (s *Scheduler) processTask(ctx context.Context, workerID int, task config.TaskConfig) {
+	// 1. T5.2: Panic Recovery
+	defer func() {
+		if r := recover(); r != nil {
+			logger.Log.Errorw("Panic recovered in task processing", "task_id", task.TaskID, "worker_id", workerID, "panic", r)
+		}
+	}()
+
+	startTime := time.Now()
+	timestamp := startTime.Format(time.RFC3339)
+
 	logger.Log.Infow("Processing task", "worker_id", workerID, "task_id", task.TaskID, "url", task.URL)
 
 	// Rate Limiting / Delay
@@ -99,14 +110,21 @@ func (s *Scheduler) processTask(ctx context.Context, workerID int, task config.T
 	}
 
 	// Execute Download
-	data, err := s.downloader.Download(ctx, task, s.config.Global.Headers)
+	data, contentType, err := s.downloader.Download(ctx, task, s.config.Global.Headers)
 	if err != nil {
 		logger.Log.Errorw("Task failed during download", "task_id", task.TaskID, "error", err)
 		return
 	}
 
-	// 1. Get Resolver based on parser_type
-	res, err := resolver.GetResolver(task.ParserType)
+	// 2. T5.3: Content-Type Auto-detection Fallback
+	parserType := task.ParserType
+	if parserType == "" {
+		parserType = inferParserType(contentType)
+		logger.Log.Debugw("Inferred parser_type from Content-Type", "task_id", task.TaskID, "inferred", parserType, "content_type", contentType)
+	}
+
+	// 3. Get Resolver
+	res, err := resolver.GetResolver(parserType)
 	if err != nil {
 		logger.Log.Errorw("Failed to get resolver", "task_id", task.TaskID, "parser_type", task.ParserType, "error", err)
 		return
@@ -122,16 +140,36 @@ func (s *Scheduler) processTask(ctx context.Context, workerID int, task config.T
 	// 3. Process Data through Pipeline (Sanitize & Normalize)
 	cleanedResult := s.transformer.Process(result, task.Fields)
 
-	// Inject metadata
+	// Inject metadata (T5.1)
 	cleanedResult["_meta"] = map[string]interface{}{
-		"task_id": task.TaskID,
+		"task_id":    task.TaskID,
+		"timestamp":  timestamp,
+		"elapsed_ms": time.Since(startTime).Milliseconds(),
 	}
 
-	// 4. Store Result securely
+	// 6. Store Result securely
 	s.resultsMu.Lock()
 	s.results = append(s.results, cleanedResult)
 	s.resultsMu.Unlock()
 
-	logger.Log.Infow("Data parsed and cleaned successfully", "task_id", task.TaskID, "extracted_fields", len(cleanedResult))
+	logger.Log.Infow("Data parsed and cleaned successfully", "task_id", task.TaskID, "extracted_fields", len(cleanedResult), "elapsed_ms", time.Since(startTime).Milliseconds())
+}
+
+// inferParserType maps standard Content-Types to our internal parser_types
+func inferParserType(contentType string) string {
+	contentType = strings.ToLower(contentType)
+	if strings.Contains(contentType, "json") {
+		return "json"
+	}
+	if strings.Contains(contentType, "html") {
+		return "html"
+	}
+	if strings.Contains(contentType, "xml") {
+		return "xml"
+	}
+	if strings.Contains(contentType, "yaml") {
+		return "yaml"
+	}
+	return "html" // Safe fallback
 }
 

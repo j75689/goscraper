@@ -25,11 +25,11 @@ func New() *Downloader {
 	}
 }
 
-// Download executes the HTTP GET request for a given task
-func (d *Downloader) Download(ctx context.Context, task config.TaskConfig, globalHeaders map[string]string) ([]byte, error) {
+// Download executes the HTTP GET request for a given task, returning the body, content-type, and an error
+func (d *Downloader) Download(ctx context.Context, task config.TaskConfig, globalHeaders map[string]string) ([]byte, string, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, task.URL, nil)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create request: %w", err)
+		return nil, "", fmt.Errorf("failed to create request: %w", err)
 	}
 
 	// 1. Apply Global Headers
@@ -55,22 +55,24 @@ func (d *Downloader) Download(ctx context.Context, task config.TaskConfig, globa
 
 	resp, err := d.client.Do(req)
 	if err != nil {
-		return nil, fmt.Errorf("http request failed: %w", err)
+		return nil, "", fmt.Errorf("http request failed: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, fmt.Errorf("unexpected status code: %d", resp.StatusCode)
+		return nil, "", fmt.Errorf("unexpected status code: %d", resp.StatusCode)
 	}
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("failed to read response body: %w", err)
+		return nil, "", fmt.Errorf("failed to read response body: %w", err)
 	}
+
+	contentType := resp.Header.Get("Content-Type")
 
 	if logger.Verbosity >= 3 {
-		logger.Log.Tracew("HTTP response received", "task_id", task.TaskID, "status", resp.StatusCode, "body_length", len(body), "raw_body", string(body))
+		logger.Log.Tracew("HTTP response received", "task_id", task.TaskID, "status", resp.StatusCode, "content_type", contentType, "body_length", len(body), "raw_body", string(body))
 	}
 
-	return body, nil
+	return body, contentType, nil
 }
