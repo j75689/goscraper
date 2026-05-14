@@ -49,6 +49,20 @@ using a single declarative configuration file.`,
 			return err
 		}
 
+		if taskID != "" {
+			var filteredTasks []config.TaskConfig
+			for _, t := range cfg.Tasks {
+				if t.TaskID == taskID {
+					filteredTasks = append(filteredTasks, t)
+					break
+				}
+			}
+			if len(filteredTasks) == 0 {
+				return fmt.Errorf("task ID '%s' not found in configuration", taskID)
+			}
+			cfg.Tasks = filteredTasks
+		}
+
 		logger.Log.Infow("Configuration loaded successfully", 
 			"total_tasks", len(cfg.Tasks),
 			"global_concurrency", cfg.Global.MaxConcurrency,
