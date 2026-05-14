@@ -51,3 +51,48 @@ func TestHTMLResolver_Resolve(t *testing.T) {
 		t.Errorf("Expected missing to be nil, got %v", item["missing"])
 	}
 }
+
+func TestHTMLResolver_ResolveList(t *testing.T) {
+	resolver := &HTMLResolver{}
+
+	htmlBytes := []byte(`
+		<html>
+			<body>
+				<ul>
+					<li class="item"><span class="name">Apple</span><span class="price">1.5</span></li>
+					<li class="item"><span class="name">Banana</span><span class="price">0.5</span></li>
+					<li class="item"><span class="name">Cherry</span><span class="price">3.0</span></li>
+				</ul>
+			</body>
+		</html>
+	`)
+
+	task := config.TaskConfig{
+		ListSelector: "li.item",
+		Fields: []config.FieldConfig{
+			{Name: "name", Selector: ".name"},
+			{Name: "price", Selector: ".price"},
+			{Name: "missing", Selector: ".qty"},
+		},
+	}
+
+	res, err := resolver.Resolve(htmlBytes, task)
+	if err != nil {
+		t.Fatalf("Expected no error, got %v", err)
+	}
+	if len(res) != 3 {
+		t.Fatalf("Expected 3 items, got %d", len(res))
+	}
+	if res[0]["name"] != "Apple" {
+		t.Errorf("Expected 'Apple', got %v", res[0]["name"])
+	}
+	if res[1]["name"] != "Banana" {
+		t.Errorf("Expected 'Banana', got %v", res[1]["name"])
+	}
+	if res[2]["name"] != "Cherry" {
+		t.Errorf("Expected 'Cherry', got %v", res[2]["name"])
+	}
+	if res[0]["missing"] != nil {
+		t.Errorf("Expected missing to be nil, got %v", res[0]["missing"])
+	}
+}

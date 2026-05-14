@@ -1,0 +1,182 @@
+[
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Step Star released StepAudio 2.5 Realtime, a next-generation real-time voice large model, now fully online and open to developers. The model provides a more realistic dialogue experience by enhancing paralanguage perception, character customization, and conversation capabilities. The core innovation lies in processing non-text information such as intonation, speed, pauses, and sighs, enhancing interaction naturalness.",
+    "link": "https://news.techpulse.com/news/27810",
+    "time": "2026-05-09 10:50:09",
+    "title": "Step Star Launches StepAudio 2.5 Realtime, Real-time Voice AI Upgraded!"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "OpenAI launched the Codex for Chrome extension, marking the first time an AI assistant has deeply intervened in web operations. Once authorized, Codex can read web pages, operate internal systems, and fill out complex forms just like a human, signaling AI's move from dialogue boxes to system-level applications.",
+    "link": "https://news.techpulse.com/news/27809",
+    "time": "2026-05-09 10:35:41",
+    "title": "OpenAI Officially Announces Codex Plugin Taking Over Browser, Complex Task Performance Amazing"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "The Google Gmail mobile app recently updated, adding an 'AI Inbox' shortcut at the bottom of the interface to simplify the path for users to call the generative AI writing assistant 'Help me write'. This move aims to increase the reach of the feature and accelerate AI application in daily productivity scenarios. The update is live on Android and iOS platforms.",
+    "link": "https://news.techpulse.com/news/27808",
+    "time": "2026-05-09 09:58:18",
+    "title": "Google Gmail Mobile Update: New 'AI Inbox' Shortcut Added at Bottom"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Cloudflare announced layoffs of about 20% (1,100 people), despite continued revenue growth. CEO Matthew Prince stated the layoffs were not due to performance issues, but because AI technology has significantly improved efficiency, allowing the company to operate more leanly. This move mirrors tech giants like Meta and Microsoft, optimizing workforce during high growth periods.",
+    "link": "https://news.techpulse.com/news/27807",
+    "time": "2026-05-09 09:57:20",
+    "title": "Cloudflare Lays Off 1,100 Due to AI Efficiency Gains, Revenue Hits Record High"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Short drama platform Hongguo recently launched a large-scale 'web cleaning' action, focusing on rectifying low-quality content produced using AI technology, including vulgar, poorly-made, logically confused, and overly emotional works. To date, over 10,000 AI drama episodes have been removed, sparking widespread industry attention.",
+    "link": "https://news.techpulse.com/news/27806",
+    "time": "2026-05-09 09:47:36",
+    "title": "10,000 Works Removed! Short Drama Giant Targets 'Low-Quality AI Content', Industry Shake-up Accelerates"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Ant Baling released its flagship trillion-scale thinking model Ring-2.6-1T, designed for complex scenarios such as Agent workflows, engineering development, and scientific analysis. The model introduces an adjustable Reasoning Effort mechanism, breaking the fixed ratio between reasoning capability and resource consumption to balance cost and efficiency. It offers 'high' and 'xhigh' reasoning modes.",
+    "link": "https://news.techpulse.com/news/27805",
+    "time": "2026-05-09 09:45:20",
+    "title": "Ant Baling Releases Trillion-Scale Thinking Model Ring-2.6-1T, Supports Custom Reasoning Effort"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Court documents exposed in the Musk v. Altman case show that in 2017, Microsoft CEO Satya Nadella and OpenAI CEO Sam Altman had already begun discussing AI cooperation. However, Microsoft executives had complex attitudes toward investing in OpenAI: they feared both the excessive capital investment and the possibility that OpenAI might defect to competitor Amazon.",
+    "link": "https://news.techpulse.com/news/27804",
+    "time": "2026-05-09 09:43:21",
+    "title": "Inside Microsoft and OpenAI's Partnership: Once Feared 'Defection' to Amazon"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Recently, Nanjing lawyer Li Xiaoliang discovered that Baidu's 'AI Smart Answer' falsely claimed he was 'sentenced to three years in prison' and included his professional photo. This 'AI hallucination' is seriously inaccurate and infringes on his reputation rights, sparking social concern over the authenticity and legal liability of AIGC content.",
+    "link": "https://news.techpulse.com/news/27803",
+    "time": "2026-05-09 09:42:19",
+    "title": "AI 'Hallucinations' Also Carry Legal Liability! Baidu Ordered to Apologize for AI-Generated False Infringement Info"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Global financial institutions, tech giants, and governments are urgently responding to Anthropic's new AI model, Mythos, which can uncover thousands of undiscovered security vulnerabilities in global software infrastructure, sparking panic. However, experts point out that this risk is not a new problem. Anthropic CEO Dario Amodei emphasized that the issue has long existed.",
+    "link": "https://news.techpulse.com/news/27802",
+    "time": "2026-05-09 09:41:33",
+    "title": "Anthropic's Mythos Launch Triggers 'Collective Panic' in Cybersecurity Industry"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "During a key period for the coordinated development of domestic large models and computing foundations, Haiguang Information announced that the Shensuan No. 3 DCU has completed deep adaptation with the Tencent Hunyuan Hy3-preview model, marking a significant breakthrough in domestic high-performance computing power supporting ultra-large-scale complex logic reasoning models.",
+    "link": "https://news.techpulse.com/news/27801",
+    "time": "2026-05-09 09:13:49",
+    "title": "New Breakthrough in Domestic Computing Power! Haiguang DCU Deeply Adapted with Tencent Hunyuan Hy3 Model"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Apple is developing three innovative products: a 'Spatial iPhone' with a holographic display, an AI pendant, and AirPods Pro equipped with AI cameras. The AI pendant and new AirPods Pro have entered advanced testing and are expected to launch next year; the holographic iPhone may wait until 2030. Information comes from anonymous sources via leaker Schrodinger.",
+    "link": "https://news.techpulse.com/news/27800",
+    "time": "2026-05-09 09:06:24",
+    "title": "Apple May Launch Holographic iPhone, AI Pendant, and New AirPods Pro"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Step Star released StepAudio 2.5 Realtime, marking a qualitative leap in large model interaction from 'text dialogue' to 'real-time emotional exchange'. The model significantly improves the naturalness and intelligence of voice interaction, achieving 'human-level' deep perception and pushing domestic large models to a new level in the voice field.",
+    "link": "https://news.techpulse.com/news/27799",
+    "time": "2026-05-09 09:04:32",
+    "title": "Step Star Releases StepAudio 2.5 Realtime: Giving Large Models Human-like Emotion and Wisdom"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Anthropic signed a $1.8 billion computing agreement with cloud provider Akamai, driving Akamai's stock price up by 28% at one point. The partnership aims to meet Anthropic's continuous demand for computing power, reflecting the strategic expansion of top companies in the generative AI field and receiving high recognition from capital markets.",
+    "link": "https://news.techpulse.com/news/27798",
+    "time": "2026-05-09 09:01:16",
+    "title": "Anthropic and Akamai Reach Massive $1.8 Billion Computing Agreement"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "The Apple CarPlay ecosystem welcomes a new member as Musk's xAI (now SpaceXAI) updates the iOS Grok app to officially support the CarPlay framework. iPhone users can now interact with the Grok model through natural language via the in-car display. This marks a further expansion of the AI driving assistance experience.",
+    "link": "https://news.techpulse.com/news/27797",
+    "time": "2026-05-09 08:54:10",
+    "title": "Musk's Grok Integrates into CarPlay, Boosting In-Car AI Dialogue"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Apple is developing at least three disruptive hardware products, including a spatial version of the iPhone (codenamed H1/MH1) expected around 2030, featuring a holographic AMOLED screen and eye-tracking technology for naked-eye 360-degree interaction. Simultaneously, Apple is accelerating its AI layout to reshape the human-machine ecosystem.",
+    "link": "https://news.techpulse.com/news/27796",
+    "time": "2026-05-09 08:54:02",
+    "title": "Apple Developing Spatial Holographic iPhone and AI Camera Headphones, AirPods Pro May Update This Year"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "As of March 2026, China's AI industry scale has seen explosive growth, with daily Token usage exceeding 140 trillion times, an increase of over 100,000%. This signals the shift of large model applications from R\u0026D to large-scale implementation. The popularity of AI agents is driving the computing power rental market to continue heating up.",
+    "link": "https://news.techpulse.com/news/27795",
+    "time": "2026-05-09 08:53:03",
+    "title": "China's Daily Token Usage Exceeds 140 Trillion, Over Thousand-Fold Growth in Two Years"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Google released a major update for Snapseed 4.0 on Android, its first significant appearance on the Android system following the iOS 3.0 version. The update reconstructs the user interface, adds a skeuomorphic camera and 'real-time film' simulation, featuring a retro viewfinder design and professional-grade editing tools.",
+    "link": "https://news.techpulse.com/news/27794",
+    "time": "2026-05-09 08:51:01",
+    "title": "Reshaping Classics: Snapseed 4.0 Fully Lands on Android, Built-in 'Film Camera' and Pro Manual Mode"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "Anthropic announced that the Claude AI assistant is now deeply integrated into Microsoft 365 for paid users. Users can use it directly within office software like Excel, PowerPoint, and Word without switching windows, achieving intelligent collaboration across applications and significantly boosting office efficiency.",
+    "link": "https://news.techpulse.com/news/27793",
+    "time": "2026-05-08 17:50:16",
+    "title": "Office Efficiency Revolution! Claude Deeply Integrated with Microsoft 365"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "The Shanghai Xuhui District Court recently ruled that an AI search platform's display of pirated network disk links in search results does not constitute infringement due to a lack of subjective fault. The court found that the platform had no intention of active transmission and dismissed the media company's lawsuit.",
+    "link": "https://news.techpulse.com/news/27792",
+    "time": "2026-05-08 17:28:11",
+    "title": "AI Search Platform Wins Piracy Link Case, Court Rules No Subjective Fault"
+  },
+  {
+    "_meta": {
+      "task_id": "tech_api_xml"
+    },
+    "description": "DeepSeek V4 Flash is a small reasoning engine optimized for the Metal platform, focusing on enhancing local reasoning efficiency. It maximizes performance through custom execution for the DeepSeek V4 Flash model and innovatively introduces a thinking mode design, surpassing general engines in speed and flexibility.",
+    "link": "https://news.techpulse.com/news/27791",
+    "time": "2026-05-08 17:26:24",
+    "title": "Overturning Tradition! Small Reasoning Engine DeepSeek V4 Flash Released"
+  }
+]
