@@ -3,6 +3,7 @@ package pipeline
 import (
 	"html"
 	"strings"
+	"time"
 
 	"github.com/j75689/goscraper/pkg/config"
 	"github.com/microcosm-cc/bluemonday"
@@ -46,6 +47,18 @@ func (t *Transformer) Process(data map[string]interface{}, fields []config.Field
 		}
 
 		cleaned := t.clean(strVal, fieldConfig.CleanHTML)
+
+		// Date/Time Parsing and Formatting
+		if fieldConfig.ParseTime != "" && fieldConfig.FormatTime != "" && cleaned != "" {
+			parsedTime, err := time.Parse(fieldConfig.ParseTime, cleaned)
+			if err == nil {
+				if fieldConfig.FormatTime == "unix" || fieldConfig.FormatTime == "timestamp" {
+					result[key] = parsedTime.Unix()
+					continue
+				}
+				cleaned = parsedTime.Format(fieldConfig.FormatTime)
+			}
+		}
 
 		// Prepend BaseURL if defined
 		if fieldConfig.BaseURL != "" && cleaned != "" {
