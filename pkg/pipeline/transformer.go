@@ -48,6 +48,39 @@ func (t *Transformer) Process(data map[string]interface{}, fields []config.Field
 
 		cleaned := t.clean(strVal, fieldConfig.CleanHTML)
 
+		// Apply RemoveBefore
+		for _, rb := range fieldConfig.RemoveBefore {
+			if rb != "" {
+				idx := strings.Index(cleaned, rb)
+				if idx != -1 {
+					cleaned = cleaned[idx+len(rb):]
+				}
+			}
+		}
+
+		// Apply RemoveAfter
+		for _, ra := range fieldConfig.RemoveAfter {
+			if ra != "" {
+				idx := strings.Index(cleaned, ra)
+				if idx != -1 {
+					cleaned = cleaned[:idx]
+				}
+			}
+		}
+
+		// Apply Remove completely
+		for _, r := range fieldConfig.Remove {
+			cleaned = strings.ReplaceAll(cleaned, r, "")
+		}
+
+		// Apply custom Trim if provided
+		if fieldConfig.Trim != "" {
+			cleaned = strings.Trim(cleaned, fieldConfig.Trim)
+		}
+
+		// Optional: final trim space after custom removals
+		cleaned = strings.TrimSpace(cleaned)
+
 		// Date/Time Parsing and Formatting
 		if fieldConfig.ParseTime != "" && fieldConfig.FormatTime != "" && cleaned != "" {
 			parsedTime, err := time.Parse(fieldConfig.ParseTime, cleaned)

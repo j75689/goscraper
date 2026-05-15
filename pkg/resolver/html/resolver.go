@@ -24,8 +24,11 @@ func (r *HTMLResolver) Resolve(data []byte, task config.TaskConfig) ([]map[strin
 		return nil, fmt.Errorf("failed to parse HTML: %w", err)
 	}
 
-	var results []map[string]interface{}
+	// Global cleanup: remove tags that are almost never needed for data extraction
+	doc.Find("script, style, iframe, noscript").Remove()
 
+	var results []map[string]interface{}
+// ... rest of Resolve ...
 	if task.ListSelector != "" {
 		doc.Find(task.ListSelector).Each(func(i int, s *goquery.Selection) {
 			item := make(map[string]interface{})
@@ -63,15 +66,25 @@ func (r *HTMLResolver) Resolve(data []byte, task config.TaskConfig) ([]map[strin
 }
 
 func (r *HTMLResolver) extractValue(selection *goquery.Selection, field config.FieldConfig) string {
-	var val string
 	if field.Attr != "" {
-		val, _ = selection.First().Attr(field.Attr)
-	} else {
-		if field.CleanHTML {
-			val = selection.First().Text()
-		} else {
-			val, _ = selection.First().Html()
-		}
+		val, _ := selection.First().Attr(field.Attr)
+		return strings.TrimSpace(val)
 	}
-	return strings.TrimSpace(val)
+
+	var vals []string
+	selection.Each(func(i int, s *goquery.Selection) {
+		if field.CleanHTML {
+			vals = append(vals, strings.TrimSpace(s.Text()))
+		} else {
+			h, _ := s.Html()
+			vals = append(vals, strings.TrimSpace(h))
+		}
+	})
+
+	separator := " "
+	if field.CleanHTML && selection.Length() > 1 {
+		separator = "\n\n"
+	}
+
+	return strings.TrimSpace(strings.Join(vals, separator))
 }
