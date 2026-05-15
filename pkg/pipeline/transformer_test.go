@@ -20,6 +20,10 @@ func TestTransformer_Process(t *testing.T) {
 		"date_format":   "2026 年 05 月 15 日 09:50",
 		"date_timestamp": "2026 年 05 月 15 日 09:50",
 		"date_invalid":  "invalid date",
+		"trim_text":     "###hello###",
+		"remove_text":   "hello\n\tworld\n\t",
+		"remove_before": "garbage___keep this",
+		"remove_after":  "keep this___garbage",
 	}
 
 	fields := []config.FieldConfig{
@@ -33,6 +37,10 @@ func TestTransformer_Process(t *testing.T) {
 		{Name: "date_format", ParseTime: "2006 年 01 月 02 日 15:04", FormatTime: "2006-01-02T15:04:05Z"},
 		{Name: "date_timestamp", ParseTime: "2006 年 01 月 02 日 15:04", FormatTime: "timestamp"},
 		{Name: "date_invalid", ParseTime: "2006 年 01 月 02 日 15:04", FormatTime: "2006-01-02T15:04:05Z"},
+		{Name: "trim_text", Trim: "#"},
+		{Name: "remove_text", Remove: []string{"\n", "\t"}},
+		{Name: "remove_before", RemoveBefore: []string{"___"}},
+		{Name: "remove_after", RemoveAfter: []string{"___"}},
 	}
 
 	result := transformer.Process(data, fields)
@@ -66,5 +74,17 @@ func TestTransformer_Process(t *testing.T) {
 	}
 	if result["date_invalid"] != "invalid date" {
 		t.Errorf("Expected invalid date unchanged, got '%v'", result["date_invalid"])
+	}
+	if result["trim_text"] != "hello" {
+		t.Errorf("Expected '#' trimmed, got '%v'", result["trim_text"])
+	}
+	if result["remove_text"] != "helloworld" {
+		t.Errorf("Expected newlines and tabs removed, got '%v'", result["remove_text"])
+	}
+	if result["remove_before"] != "keep this" {
+		t.Errorf("Expected prefix removed, got '%v'", result["remove_before"])
+	}
+	if result["remove_after"] != "keep this" {
+		t.Errorf("Expected suffix removed, got '%v'", result["remove_after"])
 	}
 }
