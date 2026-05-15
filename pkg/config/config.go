@@ -30,7 +30,9 @@ type TaskConfig struct {
 type FieldConfig struct {
 	Name      string `yaml:"name"`
 	Selector  string `yaml:"selector"`
-	Attr      string `yaml:"attr,omitempty"`       // HTML attribute to extract (e.g., "src", "href")
-	CleanHTML bool   `yaml:"clean_html,omitempty"` // Whether to strip HTML tags from the result
-	BaseURL   string `yaml:"base_url,omitempty"`   // Base URL to prepend to the result
+	Attr       string `yaml:"attr,omitempty"`        // HTML attribute to extract (e.g., "src", "href")
+	CleanHTML  bool   `yaml:"clean_html,omitempty"`  // Whether to strip HTML tags from the result
+	BaseURL    string `yaml:"base_url,omitempty"`    // Base URL to prepend to the result
+	ParseTime  string `yaml:"parse_time,omitempty"`  // Go time layout to parse the extracted string (e.g., "2006-01-02")
+	FormatTime string `yaml:"format_time,omitempty"` // Go time layout to format the parsed time (e.g., "2006-01-02T15:04:05Z07:00", "timestamp")
 }

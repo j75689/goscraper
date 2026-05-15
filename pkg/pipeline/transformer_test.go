@@ -17,6 +17,9 @@ func TestTransformer_Process(t *testing.T) {
 		"int_val":       123,
 		"relative_link": "/path/to/page",
 		"absolute_link": "https://example.com/path",
+		"date_format":   "2026 年 05 月 15 日 09:50",
+		"date_timestamp": "2026 年 05 月 15 日 09:50",
+		"date_invalid":  "invalid date",
 	}
 
 	fields := []config.FieldConfig{
@@ -27,6 +30,9 @@ func TestTransformer_Process(t *testing.T) {
 		{Name: "int_val"},
 		{Name: "relative_link", BaseURL: "https://base.com"},
 		{Name: "absolute_link", BaseURL: "https://base.com"},
+		{Name: "date_format", ParseTime: "2006 年 01 月 02 日 15:04", FormatTime: "2006-01-02T15:04:05Z"},
+		{Name: "date_timestamp", ParseTime: "2006 年 01 月 02 日 15:04", FormatTime: "timestamp"},
+		{Name: "date_invalid", ParseTime: "2006 年 01 月 02 日 15:04", FormatTime: "2006-01-02T15:04:05Z"},
 	}
 
 	result := transformer.Process(data, fields)
@@ -51,5 +57,14 @@ func TestTransformer_Process(t *testing.T) {
 	}
 	if result["absolute_link"] != "https://example.com/path" {
 		t.Errorf("Expected absolute url unchanged, got '%v'", result["absolute_link"])
+	}
+	if result["date_format"] != "2026-05-15T09:50:00Z" {
+		t.Errorf("Expected date formatted to string, got '%v'", result["date_format"])
+	}
+	if result["date_timestamp"] != int64(1778838600) {
+		t.Errorf("Expected date formatted to timestamp, got '%v'", result["date_timestamp"])
+	}
+	if result["date_invalid"] != "invalid date" {
+		t.Errorf("Expected invalid date unchanged, got '%v'", result["date_invalid"])
 	}
 }
